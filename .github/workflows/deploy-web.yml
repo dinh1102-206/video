@@ -15,6 +15,7 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: GH_PAT
     defaults:
       run:
         working-directory: web
