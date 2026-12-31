@@ -19,7 +19,7 @@ def mo(p):
     except Exception: b = p.chromium.launch(args=a, env=mt, channel='chrome')
     pg = b.new_page(); pg.set_default_timeout(0); loi = []; pg.on('pageerror', lambda e: loi.append(str(e))); pg.goto(f'file://{O}/phim.html'); pg.evaluate('san()'); return b, pg, loi
 DOC = "([s,o])=>{window.kb=docKB(s,o);return{ten:kb.ten,kieu:kb.kieu,nhac:kb.nhac,loi:kb.loi,bao:kb.bao,bai:kb.bai,canh:kb.canh.length}}"
-def tuy(job): return {'kieu': job.get('che', ''), 'giongKe': job.get('giong_ke') or None}
+def tuy(job): return {'kieu': job.get('che', ''), 'giongKe': job.get('giong_ke') or None, 'brand': (job.get('brand') or '').strip()[:60]}
 def nhanh(x, k, sr): return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
 def giong(job, tam):
     import dung_phim as D

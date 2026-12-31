@@ -54,6 +54,18 @@ const KHO = [
     ['tuong_quan', 'Tướng quân', { ao: '#8d99a8', vay: '#8f2a2a', vien: '#c9d2dc', toc: 'mu_tru', do: 'giap', choang: '#a8201e', to: 1.1 }, 'gian'],
     ['thai_tu', 'Thái tử', { ao: '#f1ead6', vay: '#f1ead6', vien: '#c79a2e', toc: 'bui_nam', do: 'bao', theu: '#c79a2e' }, 'vua'],
   ]],
+  ['ĐA CHỦ ĐỀ · HIỆN ĐẠI', [
+    ['nha_sang_tao', 'Nhà sáng tạo / Streamer', { ao: '#ff6b4a', quan: '#2a2d48', toc: 'roi', mau: '#6a3fb0', do: 'hoodie', giay: '#f4f4f0' }, 'cuoi'],
+    ['lap_trinh_vien', 'Lập trình viên', { ao: '#2f3c4f', quan: '#4a5568', toc: 'nam', do: 'hoodie', kinh: 1, giay: '#202430' }, 'n'],
+    ['doanh_nhan_nu', 'Doanh nhân nữ', { nu: 1, son: '#b3162a', ao: '#8a1f3a', quan: '#2e2030', toc: 'bob', do: 'vest', cavat: '#ffd93b', giay: '#1c1c22' }, 'lanh'],
+    ['luat_su', 'Luật sư', { ao: '#2a2d3a', quan: '#1e202a', toc: 'nguoc', do: 'vest', cavat: '#c8202c', kinh: 1 }, 'lanh'],
+    ['nha_khoa_hoc', 'Nhà khoa học', { ao: '#f2f6ff', quan: '#3a4a5e', toc: 'roi', mau: '#4a4458', do: 'blouse', kinh: 1 }, 'ngo'],
+    ['dau_bep', 'Đầu bếp', { ao: '#fbfdff', quan: '#2f3340', toc: 'nguoc', do: 'tapde', td: '#c8202c', bung: 1.12 }, 'cuoi'],
+    ['shipper', 'Shipper / Giao hàng', { ao: '#f58220', quan: '#2e3a4a', toc: 'mu', do: 'nut', giay: '#262830' }, 'cuoi'],
+    ['huan_luyen_vien', 'Huấn luyện viên / VĐV', { ao: '#1fa36b', quan: '#222836', toc: 'cua', do: 'nut', to: 1.08, giay: '#f4f4f0' }, 'vua'],
+    ['nha_bao', 'Nhà báo / Phóng viên', { ao: '#9a7b56', quan: '#3a3228', toc: 'nam', do: 'vest', cavat: '#2f62b0', kinh: 1 }, 'ngo'],
+    ['chu_shop', 'Chủ shop / Barista', { nu: 1, ao: '#c97a54', quan: '#3a2e28', toc: 'duoi', do: 'tapde', td: '#2f62b0', giay: '#f4f4f0' }, 'cuoi'],
+  ]],
 ];
 KHO.forEach(([, L]) => L.forEach(([ma, ten, c, e]) => { AI[ma] = { da: '#fdf3e6', giay: '#17171c', ...c, ten, e }; if (AI[ma].tay === undefined) AI[ma].tay = c.tay0 ? 0 : c.do === 'tapde' ? c.ao : c.ao; }));
 

@@ -28,7 +28,9 @@ SCX, SCY = 540, 830                       # tâm vùng nội dung trên màn hì
 SUB_Y = 1440
 VIEW0, VIEW1 = 300, 1372                   # phần bảng không bị dải tên phim và phụ đề che
 PER_CHAPTER = 8                           # tối đa số ô nội dung trên một bảng
-DEFAULT_PHONE = 'Hotline/Zalo: 0912 434 666'
+DEFAULT_BRAND = os.environ.get('DEFAULT_BRAND', '').strip()
+DEFAULT_TAG = os.environ.get('DEFAULT_TAG', '').strip()
+DEFAULT_PHONE = os.environ.get('DEFAULT_PHONE', '').strip()
 GAP = 0.32                                # nghỉ giữa các ô
 OVERVIEW = 1.15                           # lùi máy xem toàn cảnh cuối chương (ngắn + có tiếng vút để không bị hẫng)
 LEAD = 0.25
@@ -739,14 +741,14 @@ def draw_icons(fr, dt, size=150):
 _ICON_CACHE = {}
 
 
-def top_band():
+def top_band(tag=''):
     band = np.zeros((300, W, 4), np.uint8); band[:, :, :3] = PAPER
     al = np.ones(300, np.float32); al[230:] = np.linspace(1, 0, 70)
     band[:, :, 3] = (al[:, None] * 255).astype(np.uint8)
     im = Image.fromarray(band)
     logo = Image.open(A + 'logo.png').convert('RGBA'); logo.thumbnail((240, 122))
     im.alpha_composite(logo, (64, 140))
-    d = ImageDraw.Draw(im); f = F(34, 'Bold'); t = 'CHUYỆN DU HỌC'; tw = d.textlength(t, font=f)
+    d = ImageDraw.Draw(im); f = F(34, 'Bold'); t = (tag or DEFAULT_TAG or 'XƯỞNG VIDEO').strip().upper()[:26]; tw = d.textlength(t, font=f)
     d.rounded_rectangle((W - 170 - tw - 60, 164, W - 170, 226), radius=31, fill=BLUE)
     d.text((W - 170 - tw - 30, 172), t, font=f, fill='white')
     return np.asarray(im).copy()
@@ -932,16 +934,19 @@ class Chapter:
 
 
 # =========================================================== ảnh bìa cho TikTok / Reels / Shorts
-def make_cover(b, title, outpath):
+def make_cover(b, title, outpath, brand='', tag_override=''):
     """Ảnh bìa 9:16. Lưới hồ sơ TikTok chỉ hiện phần giữa 3:4 (y 240..1680), nên chữ và hình đặt gọn trong đó;
     đáy phần đó tối dần để số lượt xem màu trắng đọc rõ."""
     im = Image.fromarray(paper(W, H, seed=7)).convert('RGBA')
     d = ImageDraw.Draw(im)
     # nhãn chủ đề
     t = KB.khong_dau(title + ' ' + b['say'])
-    tag = 'DU HỌC ĐÀI LOAN' if 'dai loan' in t else ('DU HỌC HÀN QUỐC' if ('han quoc' in t or 'topik' in t) else 'CHUYỆN DU HỌC')
-    if b.get('image', '').startswith('truong/') or re.search(r'\btap \d+', t):
-        tag = 'MỖI NGÀY MỘT TRƯỜNG'
+    if tag_override:
+        tag = tag_override.strip().upper()[:28]
+    else:
+        tag = 'DU HỌC ĐÀI LOAN' if 'dai loan' in t else ('DU HỌC HÀN QUỐC' if ('han quoc' in t or 'topik' in t) else ((brand or DEFAULT_BRAND or 'KIẾN THỨC HAY').strip().upper()[:28]))
+        if b.get('image', '').startswith('truong/') or re.search(r'\btap \d+', t):
+            tag = 'MỖI NGÀY MỘT TRƯỜNG'
     f = F(46, 'ExtraBold'); tw = d.textlength(tag, font=f)
     d.rounded_rectangle(((W - tw) / 2 - 36, 300, (W + tw) / 2 + 36, 376), radius=38, fill=BLUE)
     d.text(((W - tw) / 2, 310), tag, font=f, fill='white')
@@ -1056,9 +1061,11 @@ def make(job, outdir):
     blocks = [b for b in d['blocks'] if b['say'] or b['big']]
     if not blocks:
         raise RuntimeError('Kịch bản trống.')
+    brand = (job.get('brand') if 'brand' in job else DEFAULT_BRAND).strip()
+    tag_name = (job.get('tag') if 'tag' in job else DEFAULT_TAG).strip()
     if not any(b['cta'] for b in blocks):
-        blocks.append({'big': 'Inbox Du Học Hải Dương', 'small': '', 'num': None, 'img': 'logo', 'cta': True,
-                       'say': 'Cần tư vấn, inbox Du Học Hải Dương nhé.'})
+        blocks.append({'big': (f'Inbox {brand}' if brand else 'Theo dõi kênh'), 'small': '', 'num': None, 'img': 'logo', 'cta': True,
+                       'say': (f'Cần tư vấn, inbox {brand} nhé.' if brand else 'Theo dõi kênh để xem thêm nhiều video hữu ích nhé.')})
     cta = [b for b in blocks if b['cta']][-1]
     blocks = [b for b in blocks if not b['cta']] + [cta]           # ô kết luôn ở cuối
     used = []
@@ -1080,9 +1087,9 @@ def make(job, outdir):
     phone = (job['phone'] if 'phone' in job else DEFAULT_PHONE).strip()
     want_cta = job.get('cta', True)
     last = blocks[-1]
-    if want_cta or phone:                                          # ô kết luôn: Inbox Du Học Hải Dương + hotline
+    if want_cta or phone:                                          # ô kết luôn: Inbox <brand> + hotline
         if not re.match(r'(?i)\s*(bình luận|comment)\s+\S', last['big']):    # "Bình luận SÙNG HỮU": giữ từ khóa trên bảng
-            last['big'] = 'Inbox Du Học Hải Dương'
+            last['big'] = f'Inbox {brand}' if brand else 'Theo dõi kênh'
         last['small'] = phone or last['small']
     if want_cta:                                                   # tự thêm lời nhắc thả tim / lưu / theo dõi nếu chưa có
         low = last['say'].lower()
@@ -1183,7 +1190,7 @@ def make(job, outdir):
         return None
 
     # ---- ghi video
-    TB, BB = top_band(), bottom_band()
+    TB, BB = top_band(tag_name or brand), bottom_band()
     HAND, HAND_C = load_hand('hand'), load_hand('hand_to')
     out_mp4 = os.path.join(outdir, 'video.mp4')
     n = int(total * FPS)
@@ -1228,7 +1235,7 @@ def make(job, outdir):
     ff.stdin.close(); ff.wait()
     title = d.get('title') or blocks[0]['big']
     try:
-        make_cover(blocks[0], title, os.path.join(outdir, 'bia.jpg'))
+        make_cover(blocks[0], title, os.path.join(outdir, 'bia.jpg'), brand=brand, tag_override=tag_name)
     except Exception as e:                                         # bìa lỗi: dùng khung hình trong video
         log('Không vẽ được bìa:', e)
         if cover is not None:
